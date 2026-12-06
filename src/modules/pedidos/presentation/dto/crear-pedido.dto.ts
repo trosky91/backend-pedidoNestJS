@@ -1,14 +1,15 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
+import { EstadoPedido } from '../../domain/entities/pedido.entity.js';
 
 export class CrearPedidoDto {
   @ApiProperty({ example: '2026-12-05T10:00:00.000Z' })
   fecha: Date;
 
-  @ApiPropertyOptional({ example: null, nullable: true })
-  fechaEnvio?: Date | null;
+  @ApiProperty({ example: null, nullable: true })
+  fechaEnvio: Date | null;
 
-  @ApiPropertyOptional({ example: null, nullable: true })
-  fechaEntrega?: Date | null;
+  @ApiProperty({ example: null, nullable: true })
+  fechaEntrega: Date | null;
 
   @ApiProperty({ example: 'Cliente de prueba' })
   cliente: string;
@@ -19,8 +20,8 @@ export class CrearPedidoDto {
   @ApiProperty({ example: 150000 })
   valor: number;
 
-  @ApiProperty({ example: 'PENDIENTE' })
-  estado: string;
+  @ApiProperty({ enum: EstadoPedido, example: EstadoPedido.PENDIENTE })
+  estado: EstadoPedido;
 
   @ApiProperty({ example: 'Colombia' })
   pais: string;

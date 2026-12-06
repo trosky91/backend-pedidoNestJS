@@ -25,7 +25,7 @@ import { ApiTags,ApiBearerAuth } from '@nestjs/swagger';
 export class PedidosController {
   constructor(private readonly repository: PedidoRepository) {}
 
-  
+
 
   @Post()
   crear(@Body() datos: CrearPedidoDto) {
@@ -51,7 +51,9 @@ export class PedidosController {
   return this.repository.actualizar(id, datos);
   }
 
+
   @Delete(':id')
+  @Roles('ADMIN')
   eliminar(@Param('id') id: string) {
     return this.repository.eliminar(id);
   }

@@ -140,7 +140,7 @@ el repositorio, el video ni la documentación pública.
 Para este ejercicio las credenciales del ADMIN son:
 
 - **"email": "admin.profesor@pedidos.com"**
-- **"password": "Profesor2026*"**
+- "password": "Profesor2026*"
 
 ## Colección Postman
 

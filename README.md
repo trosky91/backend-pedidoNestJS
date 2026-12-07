@@ -119,6 +119,74 @@ npm run start:dev
 En Swagger, usa el botón **Authorize** con el token devuelto por
 `POST /api/v1/usuarios/login`.
 
+## Administrador de prueba
+
+El repositorio no contiene credenciales. El administrador se crea desde
+variables de entorno:
+
+```bash
+export ADMIN_NOMBRE="Administrador"
+export ADMIN_EMAIL="tu-correo-admin@example.com"
+export ADMIN_PASSWORD="una-clave-segura-de-8-o-mas-caracteres"
+npm run seed:admin
+```
+
+El seed compila el proyecto, cifra la contraseña con bcrypt y crea el usuario
+con rol `ADMIN`. Si el correo ya existe, actualiza nombre, contraseña y rol. Se
+puede ejecutar varias veces sin duplicar registros.
+
+Entrega el correo y la contraseña del administrador en el PDF de Moodle, no en
+el repositorio, el video ni la documentación pública.
+
+## Colección Postman
+
+En `postman/` están:
+
+- `backend-pedidos.postman_collection.json`
+- `backend-pedidos.postman_environment.json`
+
+Pasos:
+
+1. Importa la colección y el environment en Postman.
+2. En el environment configura:
+   - `baseUrl`: `http://localhost:3000/api/v1` o la URL del backend desplegado.
+   - `email` y `password`: credenciales del administrador de prueba.
+3. Ejecuta **Usuarios → Login**. El script guarda el token en `{{token}}`.
+4. Ejecuta el resto de peticiones. El registro guarda `{{usuarioId}}` y la
+   creación de un pedido guarda `{{pedidoId}}`.
+5. La colección incluye pruebas de 201, 200, 400, 401 y 403, y una petición sin
+   token para demostrar el rechazo.
+
+También se puede ejecutar completa con Newman:
+
+```bash
+npx newman run postman/backend-pedidos.postman_collection.json \
+  -e postman/backend-pedidos.postman_environment.json
+```
+
+## Despliegue
+
+El proyecto incluye `railway.json` con los comandos de build y arranque. Para
+publicarlo:
+
+1. Crea un proyecto en Railway y conecta el repositorio de GitHub.
+2. Añade un MongoDB (Railway o MongoDB Atlas) y copia su cadena de conexión.
+3. Configura estas variables en el servicio:
+   - `MONGODB_URI`
+   - `JWT_SECRET`
+   - `JWT_EXPIRES_IN` (`1d`)
+   - `ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` para el seed.
+4. Ejecuta el seed una vez contra la base de datos desplegada:
+
+```bash
+MONGODB_URI="<cadena-de-produccion>" \
+ADMIN_NOMBRE="..." ADMIN_EMAIL="..." ADMIN_PASSWORD="..." \
+node dist/seed/admin.seed.js
+```
+
+5. Verifica que `https://<servicio>/api/v1` y `https://<servicio>/api/docs`
+   respondan, y actualiza `baseUrl` en el environment de Postman.
+
 ## Pruebas
 
 ```bash

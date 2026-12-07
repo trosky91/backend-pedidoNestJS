@@ -1,0 +1,491 @@
+{
+  "info": {
+    "_postman_id": "8b8f0a4e-5c39-4d0e-9a57-2f5c1d7b6a10",
+    "name": "Backend Pedidos - API v1",
+    "description": "Colección para probar el backend de usuarios y pedidos.\n\nPasos:\n1. Importa esta colección y el environment `Backend Pedidos - Local`.\n2. En el environment configura `baseUrl` (local o el backend desplegado), `email` y `password` del administrador de prueba.\n3. Ejecuta `Usuarios > Login` para guardar el token JWT en la variable `token`.\n4. Ejecuta las demás peticiones en orden; el registro y la creación de pedidos guardan sus identificadores en `usuarioId` y `pedidoId`.\n5. Las rutas protegidas envían `Authorization: Bearer {{token}}`.\n\nLa colección no incluye credenciales reales: se configuran en el environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Usuarios",
+      "description": "Registro, login y CRUD de usuarios. El login guarda el token JWT.",
+      "item": [
+        {
+          "name": "Registro de usuario",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('nuevoUsuarioEmail', `usuario.${Date.now()}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('No expone la contraseña', () => pm.expect(body).to.not.have.property('password'));",
+                  "pm.test('Rol USER por defecto', () => pm.expect(body.rol).to.eql('USER'));",
+                  "pm.collectionVariables.set('usuarioId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Usuario de prueba\",\n  \"email\": \"{{nuevoUsuarioEmail}}\",\n  \"password\": \"ClaveSegura123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/usuarios/registro",
+            "description": "Crea un usuario con rol USER. El correo se genera automáticamente para poder repetir la prueba."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Devuelve el token', () => pm.expect(body.access_token).to.be.a('string').and.not.empty);",
+                  "pm.collectionVariables.set('token', body.access_token);",
+                  "pm.collectionVariables.set('usuarioAutenticadoId', body.usuario.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/usuarios/login",
+            "description": "Inicia sesión con el administrador configurado en el environment y guarda el token en `{{token}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar usuarios (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios",
+            "description": "Requiere rol ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar usuario (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve el usuario solicitado', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('usuarioId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+            "description": "Requiere rol ADMIN. Usa el ID guardado por el registro."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar usuario (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Aplica el cambio', () => pm.expect(pm.response.json().nombre).to.eql('Usuario Actualizado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Usuario Actualizado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+            "description": "Requiere rol ADMIN. Actualiza el nombre del usuario registrado."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar usuario (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+            "description": "Requiere rol ADMIN. Elimina el usuario creado por el registro. Ejecútalo al final del recorrido."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pedidos",
+      "description": "CRUD de pedidos. Crear, listar, buscar y actualizar requiere un token válido; eliminar requiere rol ADMIN.",
+      "item": [
+        {
+          "name": "Crear pedido",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('fechaPedido', new Date().toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Estado inicial PENDIENTE', () => pm.expect(body.estado).to.eql('PENDIENTE'));",
+                  "pm.test('No expone _id de Mongo', () => pm.expect(body).to.not.have.property('_id'));",
+                  "pm.collectionVariables.set('pedidoId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"{{fechaPedido}}\",\n  \"cliente\": \"Ana Pérez\",\n  \"proveedor\": \"Distribuidora Central\",\n  \"valor\": 150000,\n  \"pais\": \"Colombia\",\n  \"departamento\": \"Bolívar\",\n  \"ciudad\": \"Cartagena\",\n  \"nomenclaturaVivienda\": \"Calle 30 # 20-15\",\n  \"propina\": 10000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/pedidos",
+            "description": "Crea un pedido y guarda su ID en `{{pedidoId}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear pedido inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"{{fechaPedido}}\",\n  \"cliente\": \"Ana Pérez\",\n  \"proveedor\": \"Distribuidora Central\",\n  \"valor\": -1,\n  \"pais\": \"Colombia\",\n  \"departamento\": \"Bolívar\",\n  \"ciudad\": \"Cartagena\",\n  \"nomenclaturaVivienda\": \"Calle 30 # 20-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/pedidos",
+            "description": "Demuestra la validación de entrada: el valor no puede ser negativo."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar pedidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/pedidos",
+            "description": "Requiere token válido."
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve el pedido solicitado', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('pedidoId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}",
+            "description": "Requiere token válido. Usa el ID guardado al crear el pedido."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar pedido",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('fechaEnvio', new Date(Date.now() + 86400000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Aplica la transición PENDIENTE -> ENVIADO', () => pm.expect(pm.response.json().estado).to.eql('ENVIADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ENVIADO\",\n  \"fechaEnvio\": \"{{fechaEnvio}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}",
+            "description": "Requiere token válido. La fecha de envío se calcula un día después de la fecha del pedido."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar pedido (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}",
+            "description": "Requiere rol ADMIN. Elimina el pedido creado en esta colección."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Seguridad",
+      "description": "Comprobaciones de autenticación y permisos.",
+      "item": [
+        {
+          "name": "Sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/pedidos",
+            "description": "Sin el encabezado Authorization, la API responde 401."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "usuarioAutenticadoId",
+      "value": ""
+    },
+    {
+      "key": "nuevoUsuarioEmail",
+      "value": ""
+    },
+    {
+      "key": "pedidoId",
+      "value": ""
+    },
+    {
+      "key": "fechaPedido",
+      "value": ""
+    },
+    {
+      "key": "fechaEnvio",
+      "value": ""
+    }
+  ]
+}

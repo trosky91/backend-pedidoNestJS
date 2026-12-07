@@ -1,23 +1,28 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
-import { PedidoRepository } from './infrastructure/persistence/repositories/pedido.repository.js';
-
+import { UsersModule } from '../users/users.module.js';
+import { PEDIDO_REPOSITORY } from './domain/ports/out/pedido.repository.port.js';
+import { CREAR_PEDIDO_USE_CASE } from './application/ports/in/crear-pedido.use-case.js';
+import { LISTAR_PEDIDOS_USE_CASE } from './application/ports/in/listar-pedidos.use-case.js';
+import { BUSCAR_PEDIDO_POR_ID_USE_CASE } from './application/ports/in/buscar-pedido-por-id.use-case.js';
+import { ACTUALIZAR_PEDIDO_USE_CASE } from './application/ports/in/actualizar-pedido.use-case.js';
+import { ELIMINAR_PEDIDO_USE_CASE } from './application/ports/in/eliminar-pedido.use-case.js';
+import { CrearPedidoService } from './application/services/crear-pedido.service.js';
+import { ListarPedidosService } from './application/services/listar-pedidos.service.js';
+import { BuscarPedidoPorIdService } from './application/services/buscar-pedido-por-id.service.js';
+import { ActualizarPedidoService } from './application/services/actualizar-pedido.service.js';
+import { EliminarPedidoService } from './application/services/eliminar-pedido.service.js';
+import { PedidoMongoAdapter } from './infrastructure/persistence/adapters/pedido-mongo.adapter.js';
 import {
   PedidoSchema,
   PedidoSchemaDefinition,
 } from './infrastructure/persistence/schemas/pedido.schema.js';
+import { PedidosController } from './entrypoints/rest/v1/controllers/pedidos.controller.js';
 
-import { PedidosController } from './presentation/controllers/pedidos.controller.js';
-
-import { PEDIDO_REPOSITORY } from './domain/ports/pedido.repository.port.js';
-import { ListarPedidosUseCase } from './application/use-cases/listar-pedidos.use-case.js';
-import { CrearPedidoUseCase } from './application/use-cases/crear-pedido.use-case.js';
-import { BuscarPedidoPorIdUseCase } from './application/use-cases/buscar-pedido-por-id.use-case.js';
-import { ActualizarPedidoUseCase } from './application/use-cases/actualizar-pedido.use-case.js';
-import { EliminarPedidoUseCase } from './application/use-cases/eliminar-pedido.use-case.js';
 @Module({
   imports: [
+    UsersModule,
     MongooseModule.forFeature([
       {
         name: PedidoSchema.name,
@@ -27,17 +32,16 @@ import { EliminarPedidoUseCase } from './application/use-cases/eliminar-pedido.u
   ],
   controllers: [PedidosController],
   providers: [
-    PedidoRepository,
-    ListarPedidosUseCase,
-    CrearPedidoUseCase,
-    BuscarPedidoPorIdUseCase,
-    ActualizarPedidoUseCase,
-    EliminarPedidoUseCase,
+    { provide: PEDIDO_REPOSITORY, useClass: PedidoMongoAdapter },
+    { provide: CREAR_PEDIDO_USE_CASE, useClass: CrearPedidoService },
+    { provide: LISTAR_PEDIDOS_USE_CASE, useClass: ListarPedidosService },
     {
-      provide: PEDIDO_REPOSITORY,
-      useExisting: PedidoRepository,
+      provide: BUSCAR_PEDIDO_POR_ID_USE_CASE,
+      useClass: BuscarPedidoPorIdService,
     },
+    { provide: ACTUALIZAR_PEDIDO_USE_CASE, useClass: ActualizarPedidoService },
+    { provide: ELIMINAR_PEDIDO_USE_CASE, useClass: EliminarPedidoService },
   ],
-  exports: [PedidoRepository, PEDIDO_REPOSITORY],
+  exports: [PEDIDO_REPOSITORY],
 })
 export class PedidosModule {}

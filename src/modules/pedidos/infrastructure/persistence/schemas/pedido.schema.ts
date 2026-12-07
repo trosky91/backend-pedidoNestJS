@@ -1,9 +1,18 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 
+import {
+  EstadoPedido,
+  ESTADOS_PEDIDO,
+} from '../../../domain/constants/estado-pedido.js';
+import {
+  PEDIDO_COLLECTION,
+  PEDIDO_INDEXES,
+} from '../config/pedido-persistence.config.js';
+
 export type PedidoDocument = HydratedDocument<PedidoSchema>;
 
-@Schema({ timestamps: true, collection: 'pedidos' })
+@Schema({ timestamps: true, collection: PEDIDO_COLLECTION })
 export class PedidoSchema {
   @Prop({ required: true })
   fecha: Date;
@@ -24,11 +33,12 @@ export class PedidoSchema {
   valor: number;
 
   @Prop({
+    type: String,
     required: true,
-    enum: ['PENDIENTE', 'ENVIADO', 'ENTREGADO', 'CANCELADO'],
-    default: 'PENDIENTE',
+    enum: ESTADOS_PEDIDO,
+    default: EstadoPedido.PENDIENTE,
   })
-  estado: string;
+  estado: EstadoPedido;
 
   @Prop({ required: true })
   pais: string;
@@ -48,3 +58,7 @@ export class PedidoSchema {
 
 export const PedidoSchemaDefinition =
   SchemaFactory.createForClass(PedidoSchema);
+
+for (const campos of PEDIDO_INDEXES) {
+  PedidoSchemaDefinition.index(campos);
+}

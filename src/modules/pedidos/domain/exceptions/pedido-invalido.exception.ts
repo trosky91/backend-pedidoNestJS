@@ -1,0 +1,3 @@
+import { DomainException } from '../../../../common/errors/domain.exception.js';
+
+export class PedidoInvalidoException extends DomainException {}

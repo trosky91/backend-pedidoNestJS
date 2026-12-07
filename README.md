@@ -138,8 +138,9 @@ puede ejecutar varias veces sin duplicar registros.
 Entrega el correo y la contraseña del administrador en el PDF de Moodle, no en
 el repositorio, el video ni la documentación pública.
 Para este ejercicio las credenciales del ADMIN son:
-**"email": "admin.profesor@pedidos.com"**
-**"password": "Profesor2026"**
+
+- **"email": "admin.profesor@pedidos.com"**
+- **"password": "Profesor2026*"**
 
 ## Colección Postman
 

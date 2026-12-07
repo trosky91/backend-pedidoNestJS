@@ -10,7 +10,7 @@ import {
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { Connection } from 'mongoose';
+import type { Connection } from 'mongoose';
 
 @ApiTags('Salud')
 @Controller('salud')

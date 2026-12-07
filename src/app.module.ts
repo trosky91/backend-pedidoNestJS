@@ -4,6 +4,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { HealthController } from './common/health/health.controller.js';
+import { validateEnvironment } from './config/env.validation.js';
 import { PedidosModule } from './modules/pedidos/pedidos.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 
@@ -11,6 +13,7 @@ import { UsersModule } from './modules/users/users.module.js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      validate: validateEnvironment,
     }),
 
     MongooseModule.forRootAsync({
@@ -22,7 +25,7 @@ import { UsersModule } from './modules/users/users.module.js';
     PedidosModule,
     UsersModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [AppService],
 })
 export class AppModule {}
